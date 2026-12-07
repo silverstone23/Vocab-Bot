@@ -6,7 +6,8 @@ START_HOUR, END_HOUR = 9, 23  # Pakistan time, no messages outside this
 
 now = datetime.now(timezone(timedelta(hours=5)))
 if not (START_HOUR <= now.hour < END_HOUR):
-    raise SystemExit("Quiet hours")
+    print("Quiet hours, skipping")
+    raise SystemExit(0)
 
 words = [w.strip() for w in open("words.txt") if w.strip()]
 picked = random.sample(words, random.choice([2, 3]))
