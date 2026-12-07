@@ -2,7 +2,7 @@ import os, json, random, urllib.request
 from datetime import datetime, timezone, timedelta
 
 MODEL = "gemini-3.5-flash-lite"
-START_HOUR, END_HOUR = 9, 23  # Pakistan time, no messages outside this
+START_HOUR, END_HOUR = 0, 24  # Pakistan time, no messages outside this
 
 now = datetime.now(timezone(timedelta(hours=5)))
 if not (START_HOUR <= now.hour < END_HOUR):
