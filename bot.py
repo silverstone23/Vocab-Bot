@@ -1,13 +1,6 @@
-import os, json, random, urllib.request
-from datetime import datetime, timezone, timedelta
+import os, json, random, urllib.request, urllib.error
 
 MODEL = "gemini-3.5-flash-lite"
-START_HOUR, END_HOUR = 0, 24  # Pakistan time, no messages outside this
-
-now = datetime.now(timezone(timedelta(hours=5)))
-if not (START_HOUR <= now.hour < END_HOUR):
-    print("Quiet hours, skipping")
-    raise SystemExit(0)
 
 words = [w.strip() for w in open("words.txt") if w.strip()]
 picked = random.sample(words, random.choice([2, 3]))
@@ -18,14 +11,20 @@ prompt = (
     "Reply with only the sentence."
 )
 
-def post(url, data, headers):
+def post(url, data, headers, name):
     req = urllib.request.Request(url, json.dumps(data).encode(), headers)
-    return urllib.request.urlopen(req)
+    try:
+        return urllib.request.urlopen(req)
+    except urllib.error.HTTPError as e:
+        print(f"ERROR in {name}: HTTP {e.code}")
+        print(e.read().decode()[:500])
+        raise SystemExit(1)
 
 res = post(
     f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
     {"contents": [{"parts": [{"text": prompt}]}]},
     {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+    "Gemini",
 )
 sentence = json.load(res)["candidates"][0]["content"]["parts"][0]["text"].strip()
 
@@ -33,4 +32,6 @@ post(
     os.environ["DISCORD_WEBHOOK"],
     {"content": f"📖 {sentence}\n\n*Words: {', '.join(picked)}*"},
     {"Content-Type": "application/json", "User-Agent": "vocab-bot"},
+    "Discord",
 )
+print("Sent:", sentence)
