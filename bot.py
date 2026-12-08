@@ -1,6 +1,6 @@
 import os, json, random, urllib.request, urllib.error
 
-MODEL = "gemini-3.5-flash-lite"
+MODEL = "gemini-flash-latest"
 
 words = [w.strip() for w in open("words.txt") if w.strip()]
 picked = random.sample(words, random.choice([2, 3]))
