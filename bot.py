@@ -1,37 +1,61 @@
 import os, json, random, urllib.request, urllib.error
 
-MODEL = "gemini-flash-latest"
+# Tries these in order. If one is removed by Groq, the next is used.
+MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
 
 words = [w.strip() for w in open("words.txt") if w.strip()]
-picked = random.sample(words, random.choice([2, 3]))
+n_words = random.randint(1, 3)
+n_lines = random.randint(1, 4)
+picked = random.sample(words, min(n_words, len(words)))
+
+if n_lines == 1:
+    shape = "Write exactly 1 vivid sentence (max 30 words)."
+else:
+    shape = (
+        f"Write exactly {n_lines} lines, one sentence per line, forming a tiny "
+        "connected scene. Each sentence max 25 words."
+    )
 
 prompt = (
-    "Write ONE natural, vivid English sentence (max 30 words) that uses all of "
-    f"these words correctly: {', '.join(picked)}. "
-    "Reply with only the sentence."
+    f"{shape} Use all of these words correctly, in a way that makes their "
+    f"meaning clear from context: {', '.join(picked)}. "
+    "Reply with only the text. No title, no numbering, no explanation."
 )
 
-def post(url, data, headers, name):
+def call(url, data, headers):
     req = urllib.request.Request(url, json.dumps(data).encode(), headers)
+    return urllib.request.urlopen(req, timeout=30)
+
+text = None
+for model in MODELS:
     try:
-        return urllib.request.urlopen(req)
+        res = call(
+            "https://api.groq.com/openai/v1/chat/completions",
+            {"model": model, "messages": [{"role": "user", "content": prompt}]},
+            {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + os.environ["GROQ_API_KEY"],
+                "User-Agent": "vocab-bot",
+            },
+        )
+        text = json.load(res)["choices"][0]["message"]["content"].strip()
+        break
     except urllib.error.HTTPError as e:
-        print(f"ERROR in {name}: HTTP {e.code}")
+        print(f"ERROR in Groq ({model}): HTTP {e.code}")
         print(e.read().decode())
-        raise SystemExit(1)
 
-res = post(
-    f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-    {"contents": [{"parts": [{"text": prompt}]}]},
-    {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]},
-    "Gemini",
-)
-sentence = json.load(res)["candidates"][0]["content"]["parts"][0]["text"].strip()
+if not text:
+    raise SystemExit(1)
 
-post(
-    os.environ["DISCORD_WEBHOOK"],
-    {"content": f"📖 {sentence}\n\n*Words: {', '.join(picked)}*"},
-    {"Content-Type": "application/json", "User-Agent": "vocab-bot"},
-    "Discord",
-)
-print("Sent:", sentence)
+try:
+    call(
+        os.environ["DISCORD_WEBHOOK"],
+        {"content": f"📖 {text}\n\n*Words: {', '.join(picked)}*"},
+        {"Content-Type": "application/json", "User-Agent": "vocab-bot"},
+    )
+except urllib.error.HTTPError as e:
+    print(f"ERROR in Discord: HTTP {e.code}")
+    print(e.read().decode())
+    raise SystemExit(1)
+
+print("Sent:", text)
