@@ -1,12 +1,19 @@
 import os, json, random, urllib.request, urllib.error
 
-# Tries these in order. If one fails, the next is used.
 MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
 
-words = [w.strip() for w in open("words.txt") if w.strip()]
+# Each line of words.txt: word | meaning
+entries = []
+for line in open("words.txt", encoding="utf-8"):
+    line = line.strip()
+    if not line:
+        continue
+    word, _, meaning = line.partition("|")
+    entries.append((word.strip(), meaning.strip()))
+
 n_words = random.randint(2, 5)
 n_lines = random.randint(1, 4)
-picked = random.sample(words, min(n_words, len(words)))
+picked = random.sample(entries, min(n_words, len(entries)))
 
 if n_lines == 1:
     shape = "Write exactly 1 vivid sentence (max 30 words)."
@@ -16,10 +23,27 @@ else:
         "connected scene. Each sentence max 25 words."
     )
 
+# The AI only gets the words, NOT the meanings, so it can use them freely.
+word_list = ", ".join(w for w, m in picked)
+styles = [
+    "a story scene",
+    "dialogue between two people",
+    "a character's inner thoughts",
+    "a vivid description",
+    "a funny everyday situation",
+    "a tense or dramatic moment",
+]
 prompt = (
-    f"{shape} Use all of these words correctly, in a way that makes their "
-    f"meaning clear from context: {', '.join(picked)}. "
+    f"{shape} Use all of these words correctly: {word_list}. "
+    "You may change the word form (for example enraptured, vexing, lionized) "
+    "and use each word in whatever natural way fits. "
+    f"Style: {random.choice(styles)}. Use a different setting and different "
+    "characters each time. "
     "Reply with only the text. No title, no numbering, no explanation."
+)
+
+words_block = "\n".join(
+    f"• **{w}**: {m}" if m else f"• **{w}**" for w, m in picked
 )
 
 def call(url, data, headers):
@@ -56,7 +80,7 @@ if not text:
 try:
     call(
         os.environ["DISCORD_WEBHOOK"],
-        {"content": f"📖 {text}\n\n*Words: {', '.join(picked)}*"},
+        {"content": f"📖 {text}\n\n**Words used**\n{words_block}"},
         {"Content-Type": "application/json", "User-Agent": "vocab-bot"},
     )
 except urllib.error.HTTPError as e:
