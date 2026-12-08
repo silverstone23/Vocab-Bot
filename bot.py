@@ -1,7 +1,7 @@
 import os, json, random, urllib.request, urllib.error
 
-# Tries these in order. If one is removed by Groq, the next is used.
-MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+# Tries these in order. If one fails, the next is used.
+MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
 
 words = [w.strip() for w in open("words.txt") if w.strip()]
 n_words = random.randint(1, 3)
@@ -24,22 +24,28 @@ prompt = (
 
 def call(url, data, headers):
     req = urllib.request.Request(url, json.dumps(data).encode(), headers)
-    return urllib.request.urlopen(req, timeout=30)
+    return urllib.request.urlopen(req, timeout=60)
 
 text = None
 for model in MODELS:
     try:
         res = call(
             "https://api.groq.com/openai/v1/chat/completions",
-            {"model": model, "messages": [{"role": "user", "content": prompt}]},
+            {
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "reasoning_effort": "low",
+                "max_completion_tokens": 1500,
+            },
             {
                 "Content-Type": "application/json",
                 "Authorization": "Bearer " + os.environ["GROQ_API_KEY"],
                 "User-Agent": "vocab-bot",
             },
         )
-        text = json.load(res)["choices"][0]["message"]["content"].strip()
-        break
+        text = (json.load(res)["choices"][0]["message"]["content"] or "").strip()
+        if text:
+            break
     except urllib.error.HTTPError as e:
         print(f"ERROR in Groq ({model}): HTTP {e.code}")
         print(e.read().decode())
