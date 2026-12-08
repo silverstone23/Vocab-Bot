@@ -4,7 +4,7 @@ import os, json, random, urllib.request, urllib.error
 MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"]
 
 words = [w.strip() for w in open("words.txt") if w.strip()]
-n_words = random.randint(1, 3)
+n_words = random.randint(2, 5)
 n_lines = random.randint(1, 4)
 picked = random.sample(words, min(n_words, len(words)))
 
