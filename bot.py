@@ -17,7 +17,7 @@ def post(url, data, headers, name):
         return urllib.request.urlopen(req)
     except urllib.error.HTTPError as e:
         print(f"ERROR in {name}: HTTP {e.code}")
-        print(e.read().decode()[:500])
+        print(e.read().decode())
         raise SystemExit(1)
 
 res = post(
