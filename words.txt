@@ -1,38 +1,37 @@
-fervid
-misanthrope
-stolidity
-loquacity
-nugatory
-enrapture
-volubility
-convivial
-beseech
-philharmonic
-languorously
-placating
-catharsis
-sapiential
-disconsolate
-effervescent
-vexed
-emulous
-petrichor
-meretricious
-enthrall
-insipid
-limina
-fugacious
-nincompoop
-irreverence
-lionize
-corpulent
-befog
-ineffable
-hiraeth
-indelible
-demure
-sedulous
-veracious
-fussbudget
-erudite
-eerie
+fervid | burning with enthusiasm or zeal; extremely passionate
+misanthrope | a person who hates or despises people
+stolidity | absence of emotional reactions; dullness
+loquacity | the quality of being wordy and talkative
+nugatory | of no value or importance
+enrapture | to delight, to thrill or give pleasure
+volubility | the quality of talking or writing easily and fluently
+convivial | festive, sociable, having fun together
+beseech | to beg, plead, implore
+philharmonic | devoted to music
+languorously | in a relaxed and lazy way
+placating | making someone less angry or hostile
+catharsis | a release of emotional tension
+sapiential | possessing wisdom
+disconsolate | deeply unhappy or dejected
+effervescent | bubbly, lively
+vexed | annoyed, frustrated, or worried
+emulous | seeking to emulate or imitate someone
+petrichor | a pleasant smell that frequently accompanies the first rain
+meretricious | apparently attractive but having no real value
+enthrall | to captivate, charm, hold spellbound
+insipid | lacking flavor; dull; not at all stimulating
+limina | the smallest feeling you can notice
+fugacious | lasting for a markedly brief time
+nincompoop | a silly or stupid person
+irreverence | lack of respect
+lionize | to treat as a celebrity
+corpulent | fat
+befog | to confuse
+ineffable | indescribable
+hiraeth | homesickness for a home you can't return to
+indelible | not able to be erased or removed
+demure | quiet and modest; reserved
+sedulous | working hard and steadily; diligent
+veracious | always telling the truth
+fussbudget | one who worries about unimportant things
+erudite | scholarly, learned, bookish
